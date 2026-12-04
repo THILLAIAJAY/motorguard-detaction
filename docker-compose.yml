@@ -1,0 +1,104 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: motor_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-motor_overheat_db}
+      POSTGRES_USER: ${POSTGRES_USER:-motor_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-postgres-password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-motor_admin} -d ${POSTGRES_DB:-motor_overheat_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - motor_net
+
+  ml:
+    build:
+      context: .
+      dockerfile: docker/ml.Dockerfile
+    container_name: motor_ml_service
+    restart: unless-stopped
+    env_file:
+      - .env.example
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      MODEL_ARTIFACT_DIR: /app/models
+    ports:
+      - "${ML_SERVICE_PORT:-8001}:8001"
+    volumes:
+      - ./ml/models:/app/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - motor_net
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    container_name: motor_backend
+    restart: unless-stopped
+    env_file:
+      - .env.example
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      POSTGRES_HOST: postgres
+      ML_SERVICE_URL: http://ml:8001
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-motor_admin}:${POSTGRES_PASSWORD:-change-me-postgres-password}@postgres:5432/${POSTGRES_DB:-motor_overheat_db}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - ./simulation:/app/simulation:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ml:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - motor_net
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+        VITE_WS_URL: ${VITE_WS_URL:-ws://localhost:8000/ws/telemetry}
+        VITE_APP_TITLE: ${VITE_APP_TITLE:-MotorGuard AI — Simulation Prototype}
+    container_name: motor_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - motor_net
+
+volumes:
+  postgres_data:
+
+networks:
+  motor_net:
+    driver: bridge

@@ -1,0 +1,9 @@
+[project]
+name = "motor-overheat-backend"
+version = "0.1.0"
+description = "Backend API skeleton for Industrial Motor Overheating Detection and Prevention System (Simulation Prototype)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = [".", ".."]
+testpaths = ["../tests/backend", "../tests/simulation"]

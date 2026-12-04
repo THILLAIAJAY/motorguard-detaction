@@ -1,0 +1,9 @@
+[project]
+name = "motor-overheat-ml"
+version = "0.1.0"
+description = "ML inference & training skeleton for Industrial Motor Overheating Detection"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["../tests/ml"]
