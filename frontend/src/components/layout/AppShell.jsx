@@ -1,16 +1,16 @@
-import { Activity, Bell, Cpu, Gauge, ShieldAlert } from "lucide-react";
+﻿import { Activity, Bell, Cpu, Gauge, ShieldAlert } from "lucide-react";
 import { env } from "../../config/env";
 import { StatusBadge } from "../common/StatusBadge";
 
 const NAV_ITEMS = [
-  { id: "overview", label: "Overview", icon: Gauge, active: true },
-  { id: "motors", label: "Virtual Motors", icon: Cpu, active: false },
-  { id: "alerts", label: "Thermal Alerts", icon: Bell, active: false },
-  { id: "ml", label: "ML Risk Engine", icon: Activity, active: false },
-  { id: "prevention", label: "Prevention Rules", icon: ShieldAlert, active: false },
+  { id: "overview", label: "Overview", icon: Gauge },
+  { id: "motors", label: "Virtual Motors", icon: Cpu },
+  { id: "alerts", label: "Thermal Alerts", icon: Bell },
+  { id: "ml", label: "ML Risk Engine", icon: Activity },
+  { id: "prevention", label: "Prevention Rules", icon: ShieldAlert },
 ];
 
-export function AppShell({ children }) {
+export function AppShell({ activeTab = "overview", onSelectTab, children }) {
   return (
     <div className="min-h-screen bg-industrial-bg text-slate-100 flex">
       <aside className="hidden md:flex md:w-64 md:flex-col border-r border-industrial-border bg-industrial-panel">
@@ -26,32 +26,33 @@ export function AppShell({ children }) {
         <nav className="flex-1 p-3 space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
+            const isSelected = activeTab === item.id;
             return (
-              <div
+              <button
                 key={item.id}
-                className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm ${
-                  item.active
-                    ? "bg-cyan-500/10 text-cyan-300 border border-cyan-500/20"
-                    : "text-slate-400 opacity-70"
+                type="button"
+                onClick={() => onSelectTab?.(item.id)}
+                className={`w-full flex items-center justify-between rounded-lg px-3 py-2 text-sm transition ${
+                  isSelected
+                    ? "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-medium"
+                    : "text-slate-300 hover:bg-slate-800/70 hover:text-white border border-transparent"
                 }`}
               >
                 <span className="flex items-center gap-2.5">
                   <Icon className="h-4 w-4" />
                   {item.label}
                 </span>
-                {!item.active && (
-                  <span className="text-[10px] uppercase tracking-wider text-slate-500">
-                    Soon
-                  </span>
-                )}
-              </div>
+                <span className="text-[10px] uppercase tracking-wider text-emerald-400">
+                  Live
+                </span>
+              </button>
             );
           })}
         </nav>
 
         <div className="p-4 border-t border-industrial-border text-xs text-slate-400">
           <div>Mode: Software-Only Simulator</div>
-          <div className="mt-1 text-slate-500">Stage 1 Foundation</div>
+          <div className="mt-1 text-emerald-400">Stage 2 Live Telemetry</div>
         </div>
       </aside>
 
@@ -61,8 +62,8 @@ export function AppShell({ children }) {
             {env.appTitle}
           </h1>
           <div className="flex items-center gap-3">
-            <StatusBadge label="Simulation: Pending Stage 2" variant="warn" />
-            <StatusBadge label="Role: Guest (Auth Stage 3)" variant="neutral" />
+            <StatusBadge label="Simulation: Live Stage 2" variant="ok" />
+            <StatusBadge label="Role: Plant Operator" variant="neutral" />
           </div>
         </header>
 
