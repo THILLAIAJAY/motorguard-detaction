@@ -1,0 +1,16 @@
+﻿{
+  "rewrites": [
+    {
+      "source": "/health",
+      "destination": "https://motorguard-backend.onrender.com/health"
+    },
+    {
+      "source": "/api/v1/:path*",
+      "destination": "https://motorguard-backend.onrender.com/api/v1/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
