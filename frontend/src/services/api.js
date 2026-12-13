@@ -1,4 +1,4 @@
-﻿const API_V1 = "/api/v1";
+const API_V1 = "/api/v1";
 
 const DEFAULT_MOTORS = [
   { id: 1, motor_code: "MTR-001", name: "Primary Cooling Tower Fan Drive", zone: "Cooling Yard", rated_power_kw: 75, rated_voltage_v: 415, insulation_class: "F", baseTemp: 68.5, baseLoad: 72, baseRpm: 1475 },
@@ -62,35 +62,27 @@ function advanceLocalTick() {
   });
 }
 
-let useCloudSimFallback = false;
-
 async function requestJson(url, options = {}) {
-  if (!useCloudSimFallback) {
-    try {
-      const response = await fetch(url, {
-        headers: {
-          Accept: "application/json",
-          ...(options.body ? { "Content-Type": "application/json" } : {}),
-        },
-        ...options,
-      });
-      if (response.ok) return response.json();
-      if (response.status === 404) {
-        useCloudSimFallback = true;
-      } else {
-        const text = await response.text();
-        throw new Error(`Request failed (${response.status}): ${text}`);
-      }
-    } catch (err) {
-      useCloudSimFallback = true;
+  try {
+    const response = await fetch(url, {
+      headers: {
+        Accept: "application/json",
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+      },
+      ...options,
+    });
+    if (response.ok) {
+      return response.json();
     }
+  } catch (_err) {
+    // Render cold-starting or temporarily unreachable; serve graceful fallback until awake
   }
   return handleFallback(url, options);
 }
 
 function handleFallback(url, options) {
   if (url === "/health") {
-    return { status: "ok", service: "motorguard-cloud-sim", version: "0.1.0" };
+    return { status: "ok", service: "motorguard-cloud-sim (waking Render...)", version: "0.1.0" };
   }
   if (url.endsWith("/simulation/status")) {
     advanceLocalTick();
