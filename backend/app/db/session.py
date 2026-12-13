@@ -1,4 +1,4 @@
-"""SQLAlchemy engine, session factory, and FastAPI DB dependency."""
+﻿"""SQLAlchemy engine, session factory, and FastAPI DB dependency."""
 
 from collections.abc import Generator
 from typing import Any
@@ -22,7 +22,7 @@ def build_engine(database_url: str | None = None, echo: bool | None = None):
     else:
         engine_kwargs.update(
             {
-                "pool_pre_ping": True,
+                "pool_pre_ping": True, "pool_recycle": 300,
                 "pool_size": 10,
                 "max_overflow": 20,
             }

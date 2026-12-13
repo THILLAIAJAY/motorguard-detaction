@@ -1,33 +1,17 @@
 ﻿services:
   - type: web
-    name: motorguard-ml
-    runtime: docker
-    dockerfilePath: ./docker/ml.Dockerfile
-    dockerContext: .
-    plan: free
-    envVars:
-      - key: APP_ENV
-        value: production
-      - key: LOG_LEVEL
-        value: INFO
-      - key: MODEL_ARTIFACT_DIR
-        value: /app/models
-
-  - type: web
     name: motorguard-backend
     runtime: docker
     dockerfilePath: ./docker/backend.Dockerfile
     dockerContext: .
     plan: free
+    healthCheckPath: /health
     envVars:
       - key: APP_ENV
         value: production
       - key: LOG_LEVEL
         value: INFO
-      - key: ML_SERVICE_URL
-        fromService:
-          type: web
-          name: motorguard-ml
-          property: hostport
+      - key: BACKEND_CORS_ORIGINS
+        value: "*"
       - key: DATABASE_URL
         sync: false
